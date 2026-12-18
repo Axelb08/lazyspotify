@@ -18,6 +18,27 @@ type Player struct {
 	shuffled  bool
 }
 
+type Backend interface {
+	Start(ctx context.Context) error
+	Destroy(ctx context.Context)
+	WaitTillReady() error
+	WaitForDaemonFailure() error
+	Events() <-chan models.PlayerEvent
+	AuthCodes() <-chan *models.DeviceAuth
+	PendingPairing() (string, string, bool)
+
+	PlayTrack(ctx context.Context, uri, contextURI string) error
+	PlayPause(ctx context.Context) error
+	Next(ctx context.Context) error
+	Previous(ctx context.Context) error
+	Seek(ctx context.Context, position int, relative bool) error
+	Shuffle(ctx context.Context, shuffle bool) error
+	Shuffled() bool
+	SetVolume(ctx context.Context, volume int, relative bool) error
+	GetVolume(ctx context.Context) (*models.VolumeResponse, error)
+	GetPlaylistTracks(ctx context.Context, uri string, offset, limit int) (*models.ResolveTracksResponse, error)
+}
+
 func NewPlayer(ctx context.Context) (*Player, error) {
 	l, err := librespot.InitLibrespot(ctx)
 	if err != nil {

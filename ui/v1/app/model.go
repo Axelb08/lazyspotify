@@ -31,7 +31,7 @@ type Model struct {
 	volumeInfo         common.VolumeInfo
 	volumeOverlayUntil time.Time
 	fatalErr           error
-	player             *coreplayer.Player
+	player             coreplayer.Backend
 	spotifyClient      *spotify.SpotifyClient
 	deviceAuth         *models.DeviceAuth
 	deviceAuthHint     string
@@ -352,8 +352,12 @@ func (m *Model) updatePlayerStatus() {
 		Duration:    m.songInfo.Duration,
 		Volume:      m.volumeInfo.Volume,
 		MaxVolume:   maxVolume,
-		Shuffled:    m.player.Shuffled(),
+		Shuffled:    m.shuffled(),
 	})
+}
+
+func (m *Model) shuffled() bool {
+	return m.player != nil && m.player.Shuffled()
 }
 
 func (m *Model) playPause() error {
